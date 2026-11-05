@@ -989,7 +989,7 @@ png_bytes_round_trip()
 
     assert(png.len() > 8, "more than a signature")
 
-    for i in 0..<8 do assert_eq(png.at(usize(i)), sig[i])
+    for i in 0..<8 do assert_eq(png[usize(i)], sig[i])
 
     val back = image_from_data(png.elems[0..<png.len()]).unwrap()
 
@@ -1008,8 +1008,8 @@ jpg_bytes_round_trip()
     val hi = src.jpg_bytes(95).unwrap()
     val lo = src.jpg_bytes(5).unwrap()
 
-    assert_eq(hi.at(0), 255)
-    assert_eq(hi.at(1), 216)
+    assert_eq(hi[0], 255)
+    assert_eq(hi[1], 216)
 
     val back = image_from_data(hi.elems[0..<hi.len()]).unwrap()
 
