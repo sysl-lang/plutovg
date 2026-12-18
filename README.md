@@ -7,7 +7,7 @@ filling, stroking, dashing, gradients, clipping, transforms and text, rasterized
 
 ```
 dependencies {
-  plutovg { git = "github.com/sysl-lang/plutovg", version = "0.2.8" }
+  plutovg { git = "github.com/sysl-lang/plutovg", version = "0.2.9" }
 }
 ```
 
@@ -255,6 +255,14 @@ The sysl binding is **ISC**. PlutoVG itself is **MIT**. Its rasterizer and strok
 FreeType and carry the **FreeType Licence** (`FTL.TXT`), whose one live obligation is to credit
 FreeType in the documentation of a product that uses it — this paragraph is that credit. The three
 vendored `stb` headers are public domain.
+
+## Constness
+
+From 0.2.9 the externs follow `plutovg.h`: every input the C only reads (a colour, a matrix, gradient
+stops, dashes, text, file names, image bytes, the handle of a getter) is a `*const T`, and what C
+writes through (the extents and metrics outputs, a surface's pixels) is a `*T` handed over with
+`as_mut_ptr`. It needs sysl 0.21.0. The public API is unchanged. `sysl.text.from_cstring` still takes
+a `*u8`, so a string read back from C goes through it unchanged.
 
 ## Embedded rendering
 

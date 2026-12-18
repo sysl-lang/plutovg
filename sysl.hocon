@@ -10,7 +10,7 @@
 // arrived against `sysl.sum`, and compiles it as more modules.
 //
 //     dependencies {
-//       plutovg { git = "github.com/sysl-lang/plutovg", version = "0.2.8" }
+//       plutovg { git = "github.com/sysl-lang/plutovg", version = "0.2.9" }
 //     }
 //
 // The coordinate is identity rather than a URL, so it carries no `https://`, and the version is the
@@ -18,8 +18,8 @@
 
 package {
   name    = "plutovg"
-  version = "0.2.8"
-  sysl   = "0.9.0"
+  version = "0.2.9"
+  sysl   = "0.21.0"
 }
 
 // **There is no `shim.c`, and that is the headline fact about this binding.**

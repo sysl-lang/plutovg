@@ -53,7 +53,7 @@ module sh.sysl.plutovg
 
 import sh.sysl.plutovg.c
 import sysl.text.cstring
-import sysl.slices.as_ptr
+import sysl.slices.{as_ptr, as_mut_ptr}
 import sysl.raw.ptr_cast
 import sysl.buf.{Buf, buf}
 
@@ -321,7 +321,7 @@ end image_from_data
 // between one row and the next, normally `width * 4`. Releasing the surface does not touch the
 // caller's buffer.
 for_data(pixels: []u8, width: int, height: int, stride: int) -> Option[&Surface]
-    val h = c.surface_create_for_data(as_ptr(pixels), width, height, stride)
+    val h = c.surface_create_for_data(as_mut_ptr(pixels), width, height, stride)
 
     if h == null then None else Some(Surface(h))
 
@@ -371,7 +371,7 @@ struct Rect
     h: f32
 end Rect
 
-private to_rect(v: *f32) -> Rect = Rect(v[0], v[1], v[2], v[3])
+private to_rect(v: *const f32) -> Rect = Rect(v[0], v[1], v[2], v[3])
 
 // ## Canvases
 
@@ -406,7 +406,7 @@ struct Canvas
         if stops.len > MAX_STOPS then return false
 
         var flat: [160]f32
-        val n = flatten(stops, as_ptr(flat[..]))
+        val n = flatten(stops, as_mut_ptr(flat[..]))
 
         c.canvas_set_linear_gradient(self.handle, x1, y1, x2, y2, spread.code(), as_ptr(flat[..]), n, null)
         true
@@ -418,7 +418,7 @@ struct Canvas
         if stops.len > MAX_STOPS then return false
 
         var flat: [160]f32
-        val n = flatten(stops, as_ptr(flat[..]))
+        val n = flatten(stops, as_mut_ptr(flat[..]))
 
         c.canvas_set_radial_gradient(self.handle, cx, cy, cr, fx, fy, fr, spread.code(), as_ptr(flat[..]), n, null)
         true
@@ -526,21 +526,21 @@ struct Canvas
     fill_extents(&self) -> Rect
         var v: [4]f32
 
-        c.canvas_fill_extents(self.handle, as_ptr(v[..]))
+        c.canvas_fill_extents(self.handle, as_mut_ptr(v[..]))
         to_rect(as_ptr(v[..]))
     end fill_extents
 
     stroke_extents(&self) -> Rect
         var v: [4]f32
 
-        c.canvas_stroke_extents(self.handle, as_ptr(v[..]))
+        c.canvas_stroke_extents(self.handle, as_mut_ptr(v[..]))
         to_rect(as_ptr(v[..]))
     end stroke_extents
 
     clip_extents(&self) -> Rect
         var v: [4]f32
 
-        c.canvas_clip_extents(self.handle, as_ptr(v[..]))
+        c.canvas_clip_extents(self.handle, as_mut_ptr(v[..]))
         to_rect(as_ptr(v[..]))
     end clip_extents
 
@@ -618,7 +618,7 @@ struct Canvas
     text_extents(&self, text: string) -> TextExtents
         var v: [4]f32
         val advance = c.canvas_text_extents(self.handle, as_ptr(text.bytes), int(text.bytes.len),
-                                            c.TEXT_ENCODING_UTF8, as_ptr(v[..]))
+                                            c.TEXT_ENCODING_UTF8, as_mut_ptr(v[..]))
 
         TextExtents(advance, to_rect(as_ptr(v[..])))
     end text_extents
@@ -667,7 +667,7 @@ struct Font
         var g: f32
         var extents: [4]f32
 
-        c.font_face_get_metrics(self.handle, size, &a, &d, &g, as_ptr(extents[..]))
+        c.font_face_get_metrics(self.handle, size, &a, &d, &g, as_mut_ptr(extents[..]))
         Metrics(a, d, g)
     end metrics
 
@@ -680,7 +680,7 @@ struct Font
         var g: f32
         var extents: [4]f32
 
-        c.font_face_get_metrics(self.handle, size, &a, &d, &g, as_ptr(extents[..]))
+        c.font_face_get_metrics(self.handle, size, &a, &d, &g, as_mut_ptr(extents[..]))
         Rect(extents[0], extents[1], extents[2], extents[3])
     end bounds
 end Font

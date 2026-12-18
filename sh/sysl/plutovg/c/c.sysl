@@ -77,33 +77,33 @@ opaque struct FontFaceCache
 extern "plutovg_surface_create" surface_create(width: int, height: int) -> *Surface
 extern "plutovg_surface_create_for_data" surface_create_for_data(data: *u8, width: int, height: int, stride: int) -> *Surface
 extern "plutovg_surface_destroy" surface_destroy(surface: *Surface)
-extern "plutovg_surface_get_data" surface_get_data(surface: *Surface) -> *u8
+extern "plutovg_surface_get_data" surface_get_data(surface: *const Surface) -> *u8
 
 // PlutoVG's objects are reference counted, which is what lets `&T` and `impl Drop` agree with the
 // library rather than fight it. Nothing above needs this, but a test does: it is how the claim that a
 // canvas keeps its surface alive is checked rather than asserted.
-extern "plutovg_surface_get_reference_count" surface_get_reference_count(surface: *Surface) -> int
+extern "plutovg_surface_get_reference_count" surface_get_reference_count(surface: *const Surface) -> int
 
-extern "plutovg_surface_get_width" surface_get_width(surface: *Surface) -> int
-extern "plutovg_surface_get_height" surface_get_height(surface: *Surface) -> int
-extern "plutovg_surface_get_stride" surface_get_stride(surface: *Surface) -> int
-extern "plutovg_surface_clear" surface_clear(surface: *Surface, colour: *f32)
+extern "plutovg_surface_get_width" surface_get_width(surface: *const Surface) -> int
+extern "plutovg_surface_get_height" surface_get_height(surface: *const Surface) -> int
+extern "plutovg_surface_get_stride" surface_get_stride(surface: *const Surface) -> int
+extern "plutovg_surface_clear" surface_clear(surface: *Surface, colour: *const f32)
 @needs(posix)
-extern "plutovg_surface_write_to_png" surface_write_to_png(surface: *Surface, filename: *u8) -> bool
+extern "plutovg_surface_write_to_png" surface_write_to_png(surface: *const Surface, filename: *const u8) -> bool
 
 // The stream writers hand each encoded chunk to a callback with the caller's `closure` pointer, so
 // no file system is involved. The callback has the C shape `void (*)(void*, void*, int)`.
-extern "plutovg_surface_write_to_png_stream" surface_write_to_png_stream(surface: *Surface,
+extern "plutovg_surface_write_to_png_stream" surface_write_to_png_stream(surface: *const Surface,
     f: *extern(*u8, *u8, int) -> unit, closure: *u8) -> bool
-extern "plutovg_surface_write_to_jpg_stream" surface_write_to_jpg_stream(surface: *Surface,
+extern "plutovg_surface_write_to_jpg_stream" surface_write_to_jpg_stream(surface: *const Surface,
     f: *extern(*u8, *u8, int) -> unit, closure: *u8, quality: int) -> bool
 
 // Decoding an image is stb_image's, vendored beside the library as `plutovg-stb-image.h`, so PNG,
 // JPEG, BMP, PSD, TGA, GIF, HDR, PIC and PNM all arrive through these two and nothing else has to be
 // linked. Both answer null on anything they cannot read, which includes a file that is not there.
 @needs(posix)
-extern "plutovg_surface_load_from_image_file" surface_load_from_image_file(filename: *u8) -> *Surface
-extern "plutovg_surface_load_from_image_data" surface_load_from_image_data(data: *u8, length: int) -> *Surface
+extern "plutovg_surface_load_from_image_file" surface_load_from_image_file(filename: *const u8) -> *Surface
+extern "plutovg_surface_load_from_image_data" surface_load_from_image_data(data: *const u8, length: int) -> *Surface
 
 // ## Canvases — `plutovg-canvas.c`
 
@@ -124,11 +124,11 @@ extern "plutovg_canvas_set_fill_rule" canvas_set_fill_rule(canvas: *Canvas, wind
 // plutovg_color_t color; }` — five floats, so the array is passed as a `*f32` of `5 * nstops`.
 extern "plutovg_canvas_set_linear_gradient" canvas_set_linear_gradient(
     canvas: *Canvas, x1: f32, y1: f32, x2: f32, y2: f32,
-    spread: int, stops: *f32, nstops: int, matrix: *f32)
+    spread: int, stops: *const f32, nstops: int, matrix: *const f32)
 
 extern "plutovg_canvas_set_radial_gradient" canvas_set_radial_gradient(
     canvas: *Canvas, cx: f32, cy: f32, cr: f32, fx: f32, fy: f32, fr: f32,
-    spread: int, stops: *f32, nstops: int, matrix: *f32)
+    spread: int, stops: *const f32, nstops: int, matrix: *const f32)
 
 // ### Stroking
 
@@ -136,7 +136,7 @@ extern "plutovg_canvas_set_line_width" canvas_set_line_width(canvas: *Canvas, wi
 extern "plutovg_canvas_set_line_cap" canvas_set_line_cap(canvas: *Canvas, cap: int)
 extern "plutovg_canvas_set_line_join" canvas_set_line_join(canvas: *Canvas, join: int)
 extern "plutovg_canvas_set_dash_offset" canvas_set_dash_offset(canvas: *Canvas, offset: f32)
-extern "plutovg_canvas_set_dash_array" canvas_set_dash_array(canvas: *Canvas, dashes: *f32, ndashes: int)
+extern "plutovg_canvas_set_dash_array" canvas_set_dash_array(canvas: *Canvas, dashes: *const f32, ndashes: int)
 
 // ### The transform
 
@@ -146,11 +146,11 @@ extern "plutovg_canvas_rotate" canvas_rotate(canvas: *Canvas, angle: f32)
 // Paint with the pixels of another surface. `kind` is 0 for plain and 1 for tiled, and a null matrix
 // means the surface is laid down in user space -- so the canvas's own transform places it.
 extern "plutovg_canvas_set_texture" canvas_set_texture(canvas: *Canvas, surface: *Surface, kind: int,
-                                                      opacity: f32, matrix: *f32)
+                                                      opacity: f32, matrix: *const f32)
 
 extern "plutovg_canvas_reset_matrix" canvas_reset_matrix(canvas: *Canvas)
-extern "plutovg_canvas_set_matrix" canvas_set_matrix(canvas: *Canvas, matrix: *f32)
-extern "plutovg_canvas_get_matrix" canvas_get_matrix(canvas: *Canvas, matrix: *f32)
+extern "plutovg_canvas_set_matrix" canvas_set_matrix(canvas: *Canvas, matrix: *const f32)
+extern "plutovg_canvas_get_matrix" canvas_get_matrix(canvas: *const Canvas, matrix: *f32)
 
 // ### Building a path
 
@@ -190,12 +190,12 @@ extern "plutovg_canvas_clip_extents" canvas_clip_extents(canvas: *Canvas, extent
 // binding. `length` of -1 means the text is NUL-terminated.
 
 @needs(posix)
-extern "plutovg_font_face_load_from_file" font_face_load_from_file(filename: *u8, ttcindex: int) -> *FontFace
-extern "plutovg_font_face_load_from_data" font_face_load_from_data(data: *u8, length: uint, ttcindex: int, destroy: *u8, closure: *u8) -> *FontFace
+extern "plutovg_font_face_load_from_file" font_face_load_from_file(filename: *const u8, ttcindex: int) -> *FontFace
+extern "plutovg_font_face_load_from_data" font_face_load_from_data(data: *const u8, length: uint, ttcindex: int, destroy: *u8, closure: *u8) -> *FontFace
 extern "plutovg_font_face_reference" font_face_reference(face: *FontFace) -> *FontFace
 extern "plutovg_font_face_destroy" font_face_destroy(face: *FontFace)
-extern "plutovg_font_face_get_reference_count" font_face_get_reference_count(face: *FontFace) -> int
-extern "plutovg_font_face_get_metrics" font_face_get_metrics(face: *FontFace, size: f32, ascent: *f32, descent: *f32, line_gap: *f32, extents: *f32)
+extern "plutovg_font_face_get_reference_count" font_face_get_reference_count(face: *const FontFace) -> int
+extern "plutovg_font_face_get_metrics" font_face_get_metrics(face: *const FontFace, size: f32, ascent: *f32, descent: *f32, line_gap: *f32, extents: *f32)
 
 // ## The font-face cache — `plutovg-font.c`
 //
@@ -208,14 +208,14 @@ extern "plutovg_font_face_get_metrics" font_face_get_metrics(face: *FontFace, si
 extern "plutovg_font_face_cache_create" font_face_cache_create() -> *FontFaceCache
 extern "plutovg_font_face_cache_reference" font_face_cache_reference(cache: *FontFaceCache) -> *FontFaceCache
 extern "plutovg_font_face_cache_destroy" font_face_cache_destroy(cache: *FontFaceCache)
-extern "plutovg_font_face_cache_reference_count" font_face_cache_reference_count(cache: *FontFaceCache) -> int
+extern "plutovg_font_face_cache_reference_count" font_face_cache_reference_count(cache: *const FontFaceCache) -> int
 extern "plutovg_font_face_cache_reset" font_face_cache_reset(cache: *FontFaceCache)
-extern "plutovg_font_face_cache_add" font_face_cache_add(cache: *FontFaceCache, family: *u8, bold: bool, italic: bool, face: *FontFace)
+extern "plutovg_font_face_cache_add" font_face_cache_add(cache: *FontFaceCache, family: *const u8, bold: bool, italic: bool, face: *FontFace)
 @needs(posix)
-extern "plutovg_font_face_cache_add_file" font_face_cache_add_file(cache: *FontFaceCache, family: *u8, bold: bool, italic: bool, filename: *u8, ttcindex: int) -> bool
-extern "plutovg_font_face_cache_get" font_face_cache_get(cache: *FontFaceCache, family: *u8, bold: bool, italic: bool) -> *FontFace
+extern "plutovg_font_face_cache_add_file" font_face_cache_add_file(cache: *FontFaceCache, family: *const u8, bold: bool, italic: bool, filename: *const u8, ttcindex: int) -> bool
+extern "plutovg_font_face_cache_get" font_face_cache_get(cache: *FontFaceCache, family: *const u8, bold: bool, italic: bool) -> *FontFace
 @needs(posix)
-extern "plutovg_font_face_cache_load_file" font_face_cache_load_file(cache: *FontFaceCache, filename: *u8) -> int
+extern "plutovg_font_face_cache_load_file" font_face_cache_load_file(cache: *FontFaceCache, filename: *const u8) -> int
 @needs(posix)
 extern "plutovg_font_face_cache_load_dir" font_face_cache_load_dir(cache: *FontFaceCache, dirname: *u8) -> int
 @needs(posix)
@@ -224,16 +224,16 @@ extern "plutovg_font_face_cache_load_sys" font_face_cache_load_sys(cache: *FontF
 // A canvas holds a cache of its own (made on first use by `add_font_face`/`add_font_file`) or the one
 // it is given, and takes a reference on it; `select_font_face` looks a face up in it.
 extern "plutovg_canvas_set_font_face_cache" canvas_set_font_face_cache(canvas: *Canvas, cache: *FontFaceCache)
-extern "plutovg_canvas_get_font_face_cache" canvas_get_font_face_cache(canvas: *Canvas) -> *FontFaceCache
-extern "plutovg_canvas_add_font_face" canvas_add_font_face(canvas: *Canvas, family: *u8, bold: bool, italic: bool, face: *FontFace)
-extern "plutovg_canvas_add_font_file" canvas_add_font_file(canvas: *Canvas, family: *u8, bold: bool, italic: bool, filename: *u8, ttcindex: int) -> bool
-extern "plutovg_canvas_select_font_face" canvas_select_font_face(canvas: *Canvas, family: *u8, bold: bool, italic: bool) -> bool
+extern "plutovg_canvas_get_font_face_cache" canvas_get_font_face_cache(canvas: *const Canvas) -> *FontFaceCache
+extern "plutovg_canvas_add_font_face" canvas_add_font_face(canvas: *Canvas, family: *const u8, bold: bool, italic: bool, face: *FontFace)
+extern "plutovg_canvas_add_font_file" canvas_add_font_file(canvas: *Canvas, family: *const u8, bold: bool, italic: bool, filename: *const u8, ttcindex: int) -> bool
+extern "plutovg_canvas_select_font_face" canvas_select_font_face(canvas: *Canvas, family: *const u8, bold: bool, italic: bool) -> bool
 extern "plutovg_canvas_set_font_face" canvas_set_font_face(canvas: *Canvas, face: *FontFace)
-extern "plutovg_canvas_get_font_face" canvas_get_font_face(canvas: *Canvas) -> *FontFace
+extern "plutovg_canvas_get_font_face" canvas_get_font_face(canvas: *const Canvas) -> *FontFace
 
 extern "plutovg_canvas_set_font" canvas_set_font(canvas: *Canvas, face: *FontFace, size: f32)
 extern "plutovg_canvas_set_font_size" canvas_set_font_size(canvas: *Canvas, size: f32)
-extern "plutovg_canvas_fill_text" canvas_fill_text(canvas: *Canvas, text: *u8, length: int, encoding: int, x: f32, y: f32) -> f32
-extern "plutovg_canvas_stroke_text" canvas_stroke_text(canvas: *Canvas, text: *u8, length: int, encoding: int, x: f32, y: f32) -> f32
-extern "plutovg_canvas_add_text" canvas_add_text(canvas: *Canvas, text: *u8, length: int, encoding: int, x: f32, y: f32) -> f32
-extern "plutovg_canvas_text_extents" canvas_text_extents(canvas: *Canvas, text: *u8, length: int, encoding: int, extents: *f32) -> f32
+extern "plutovg_canvas_fill_text" canvas_fill_text(canvas: *Canvas, text: *const u8, length: int, encoding: int, x: f32, y: f32) -> f32
+extern "plutovg_canvas_stroke_text" canvas_stroke_text(canvas: *Canvas, text: *const u8, length: int, encoding: int, x: f32, y: f32) -> f32
+extern "plutovg_canvas_add_text" canvas_add_text(canvas: *Canvas, text: *const u8, length: int, encoding: int, x: f32, y: f32) -> f32
+extern "plutovg_canvas_text_extents" canvas_text_extents(canvas: *Canvas, text: *const u8, length: int, encoding: int, extents: *f32) -> f32
