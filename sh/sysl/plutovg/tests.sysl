@@ -1007,7 +1007,7 @@ a_png_round_trips()
     assert_eq(red_at(back, 2, 2), 255)
     assert_eq(alpha_at(back, 2, 2), 255)
 
-    remove_file(path)
+    remove_file(path).unwrap()
 end a_png_round_trips
 
 @test("png_bytes gives a PNG in memory that decodes to the same pixels")
