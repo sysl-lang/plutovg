@@ -10,15 +10,15 @@
 // arrived against `sysl.sum`, and compiles it as more modules.
 //
 //     dependencies {
-//       plutovg { git = "github.com/sysl-lang/plutovg", version = "0.2.9" }
+//       plutovg { git = "github.com/sysl-lang/plutovg", version = "0.2.10" }
 //     }
 //
 // The coordinate is identity rather than a URL, so it carries no `https://`, and the version is the
-// tag `v0.2.5` on this repository.
+// tag `v0.2.10` on this repository.
 
 package {
   name    = "plutovg"
-  version = "0.2.9"
+  version = "0.2.10"
   sysl   = "0.21.0"
 }
 
