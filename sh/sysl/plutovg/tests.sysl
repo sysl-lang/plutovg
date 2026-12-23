@@ -89,6 +89,38 @@ a_canvas_holds_its_surface()
     assert_eq(alpha_at(s, 8, 8), 255, "and drawing through it reaches the surface")
 end a_canvas_holds_its_surface
 
+@test("a canvas answers the surface it draws into, which outlives it and is counted once")
+a_canvas_answers_its_surface()
+    val s = surface(16, 16).unwrap()
+    val before = c.surface_get_reference_count(s.handle)
+
+    if true
+        val got = canvas(s).unwrap().surface()
+
+        assert(got.handle == s.handle)
+        assert_eq(c.surface_get_reference_count(s.handle), before + 1, "the canvas is gone and its surface is held")
+        got.data()[3] = 77
+
+    assert_eq(s.data()[3], 77, "the same pixels")
+    assert_eq(c.surface_get_reference_count(s.handle), before, "what was taken is given back")
+end a_canvas_answers_its_surface
+
+@test("a canvas answers the opacity and the operator in force, and a restore puts them back")
+a_canvas_answers_its_state()
+    val cv = canvas(surface(4, 4).unwrap()).unwrap()
+
+    assert_eq(c.canvas_get_opacity(cv.handle), 1.0f32)
+    assert_eq(c.canvas_get_operator(cv.handle), Operator.SrcOver.code())
+    cv.save()
+    cv.opacity(0.5)
+    cv.operator(Operator.Xor)
+    assert_eq(c.canvas_get_opacity(cv.handle), 0.5f32)
+    assert_eq(c.canvas_get_operator(cv.handle), Operator.Xor.code())
+    cv.restore()
+    assert_eq(c.canvas_get_opacity(cv.handle), 1.0f32)
+    assert_eq(c.canvas_get_operator(cv.handle), Operator.SrcOver.code())
+end a_canvas_answers_its_state
+
 // -- filling -------------------------------------------------------------------------------------
 
 @test("a filled rectangle covers what is inside it and nothing outside")

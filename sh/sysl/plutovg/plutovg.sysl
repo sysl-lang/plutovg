@@ -383,6 +383,9 @@ struct Canvas
     save(&self) = c.canvas_save(self.handle)
     restore(&self) = c.canvas_restore(self.handle)
 
+    // The surface drawn into, for a caller that puts pixels there itself.
+    surface(&self) -> &Surface = Surface(c.surface_reference(c.canvas_get_surface(self.handle)))
+
     // ## What to paint with
     //
     // Components run 0 to 1, not 0 to 255.

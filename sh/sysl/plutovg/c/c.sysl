@@ -112,6 +112,14 @@ extern "plutovg_canvas_destroy" canvas_destroy(canvas: *Canvas)
 extern "plutovg_canvas_save" canvas_save(canvas: *Canvas)
 extern "plutovg_canvas_restore" canvas_restore(canvas: *Canvas)
 
+// The surface the canvas draws into, with no count taken on it.
+extern "plutovg_canvas_get_surface" canvas_get_surface(canvas: *const Canvas) -> *Surface
+extern "plutovg_surface_reference" surface_reference(surface: *Surface) -> *Surface
+
+// What `canvas_set_opacity` and `canvas_set_operator` last set, for a caller that paints pixels itself.
+extern "plutovg_canvas_get_opacity" canvas_get_opacity(canvas: *const Canvas) -> f32
+extern "plutovg_canvas_get_operator" canvas_get_operator(canvas: *const Canvas) -> int
+
 // ### Paint
 
 extern "plutovg_canvas_set_rgb" canvas_set_rgb(canvas: *Canvas, r: f32, g: f32, b: f32)
